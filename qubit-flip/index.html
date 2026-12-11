@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b11">
+  <meta name="description" content="調頻翻轉量子位元 / Flip a Qubit — 用微波脈衝在 Bloch 球上翻轉量子位元。">
+  <title>調頻翻轉量子位元 · Flip a Qubit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23080b11' width='32' height='32' rx='6'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%234fd1e8' stroke-width='1.4'/%3E%3Cline x1='16' y1='6' x2='16' y2='26' stroke='%23ffce54' stroke-width='1.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="11" fill="none" stroke="#4fd1e8" stroke-width="1.2" opacity="0.85"/>
+        <ellipse cx="16" cy="16" rx="11" ry="4.2" fill="none" stroke="#4fd1e8" stroke-width="0.9" opacity="0.55"/>
+        <line x1="16" y1="5" x2="16" y2="27" stroke="#ffce54" stroke-width="1.2"/>
+        <circle cx="16" cy="7.2" r="1.6" fill="#ffce54"/>
+        <circle cx="16" cy="24.8" r="1.3" fill="#4fd1e8"/>
+      </svg>
+      <div class="brand-text">
+        <h1 data-i18n="appTitle">調頻翻轉量子位元</h1>
+        <p class="tagline" data-i18n="tagline">Flip a Qubit · 微波 Rabi 翻轉</p>
+      </div>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" id="lang-zh" class="lang-btn is-active" data-lang="zh">繁體中文</button>
+      <button type="button" id="lang-en" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="levels" aria-label="Levels">
+      <button type="button" class="level-pill is-active" data-level="1">
+        <span class="lvl-n">1</span>
+        <span class="lvl-name" data-i18n="lvl1Name">初試身手</span>
+      </button>
+      <button type="button" class="level-pill is-locked" data-level="2" disabled>
+        <span class="lvl-n">2</span>
+        <span class="lvl-name" data-i18n="lvl2Name">盲測尋頻</span>
+      </button>
+      <button type="button" class="level-pill is-locked" data-level="3" disabled>
+        <span class="lvl-n">3</span>
+        <span class="lvl-name" data-i18n="lvl3Name">疊加態挑戰</span>
+      </button>
+    </nav>
+
+    <section class="goal-card" aria-live="polite">
+      <div class="goal-kicker" id="goal-kicker">LEVEL 1 · π-pulse</div>
+      <p class="goal-copy" id="goal-copy"></p>
+    </section>
+
+    <section class="stage">
+      <div class="panel bloch-panel">
+        <div class="panel-head">
+          <h2 data-i18n="blochTitle">Bloch 球</h2>
+          <span class="hint-mini" data-i18n="blochHint">拖曳可旋轉視角</span>
+        </div>
+        <canvas id="bloch" width="640" height="640" aria-label="Bloch sphere"></canvas>
+        <div class="state-readout">
+          <div>
+            <span class="k" data-i18n="p1Label">P(|1⟩)</span>
+            <strong id="p1-value">0.0%</strong>
+          </div>
+          <div>
+            <span class="k" data-i18n="fidLabel">Target Fidelity</span>
+            <strong id="fid-value">0.0%</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 data-i18n="waveTitle">微波脈衝波形</h2>
+            <span class="mono" id="wave-meta">—</span>
+          </div>
+          <canvas id="wave" width="720" height="180" aria-label="Microwave pulse waveform"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2 data-i18n="meterTitle">調頻 / 共振計</h2>
+            <span class="mono" id="meter-meta">4.0–8.0 GHz</span>
+          </div>
+          <canvas id="meter" width="720" height="200" aria-label="Frequency tuning resonance meter"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="hud">
+      <div class="formula" id="formula-line"></div>
+      <p class="feedback" id="feedback" data-i18n="feedbackIdle">調好頻率與脈衝長度，發射微波。</p>
+    </section>
+
+    <section class="controls">
+      <div class="control">
+        <div class="control-label">
+          <label for="freq-slider" data-i18n="freqLabel">驅動頻率 f_drive</label>
+          <span class="value-chip"><span id="freq-value">6.000</span> GHz</span>
+        </div>
+        <div class="slider-row">
+          <button type="button" class="step-btn" data-step-freq="-0.01" aria-label="f_drive −0.01 GHz">−</button>
+          <input id="freq-slider" type="range" min="4" max="8" step="0.001" value="6">
+          <button type="button" class="step-btn" data-step-freq="0.01" aria-label="f_drive +0.01 GHz">+</button>
+        </div>
+        <div class="fine-row">
+          <button type="button" class="fine-btn" data-step-freq="-0.001">−1 MHz</button>
+          <button type="button" class="fine-btn" data-step-freq="0.001">+1 MHz</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="control-label">
+          <label for="time-slider" data-i18n="timeLabel">脈衝長度 t_pulse</label>
+          <span class="value-chip"><span id="time-value">20.0</span> ns</span>
+        </div>
+        <div class="slider-row">
+          <button type="button" class="step-btn" data-step-time="-1" aria-label="t_pulse −1 ns">−</button>
+          <input id="time-slider" type="range" min="1" max="60" step="0.1" value="20">
+          <button type="button" class="step-btn" data-step-time="1" aria-label="t_pulse +1 ns">+</button>
+        </div>
+        <div class="fine-row">
+          <button type="button" class="fine-btn" data-step-time="-0.5">−0.5 ns</button>
+          <button type="button" class="fine-btn" data-step-time="0.5">+0.5 ns</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="fire-btn" id="fire-btn">
+          <span class="fire-glow" aria-hidden="true"></span>
+          <span data-i18n="fire">發射微波脈衝</span>
+        </button>
+        <button type="button" class="ghost-btn" id="share-btn" data-i18n="share">分享成績</button>
+        <span class="copied" id="copied" hidden>Copied!</span>
+      </div>
+    </section>
+
+    <p class="rf-note" id="rf-note" hidden></p>
+  </main>
+
+  <div class="modal" id="win-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <p class="win-kicker" data-i18n="hit">命中！</p>
+      <h2 id="win-title"></h2>
+      <p id="win-body"></p>
+      <button type="button" class="fire-btn compact" id="next-btn" data-i18n="nextLevel">下一關</button>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <p data-i18n="footer">
+      RF 工程師量子微波系列的互動實驗 · 用真實 Rabi 物理翻轉一個量子位元
+    </p>
+    <a href="https://github.com/ViperWick" rel="noopener noreferrer">github.com/ViperWick</a>
+  </footer>
+
+  <script src="game.js"></script>
+</body>
+</html>
