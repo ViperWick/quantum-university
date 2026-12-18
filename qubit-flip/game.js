@@ -12,21 +12,26 @@
   const PI_NS = Math.PI / OMEGA; // 20 ns
   const PI2_NS = PI_NS / 2; // 10 ns
 
+  const INTRO_KEY = "qubit-flip-intro-v1";
+
   const I18N = {
     zh: {
       appTitle: "調頻翻轉量子位元",
-      tagline: "Flip a Qubit · 微波 Rabi 翻轉",
+      tagline: "用微波把一顆箭頭翻轉",
+      howto: "玩法說明",
       lvl1Name: "初試身手",
       lvl2Name: "盲測尋頻",
       lvl3Name: "疊加態挑戰",
-      blochTitle: "Bloch 球",
-      blochHint: "拖曳可旋轉視角",
+      blochTitle: "量子位元（那顆箭頭）",
+      blochHint: "拖曳可旋轉 · 光圈是目標",
       waveTitle: "微波脈衝波形",
-      meterTitle: "調頻 / 共振計",
-      p1Label: "P(|1⟩)",
-      fidLabel: "Target Fidelity",
-      freqLabel: "驅動頻率 f_drive",
-      timeLabel: "脈衝長度 t_pulse",
+      meterTitle: "頻率對準",
+      p1Label: "翻到 1 的程度",
+      fidLabel: "翻轉成功率",
+      freqLabel: "頻率（推的節奏）",
+      timeLabel: "脈衝長度（推多久）",
+      freqAnalogy: "盪鞦韆要順著節奏推；收音機也要轉到對的台。節奏不對，箭頭只會晃一下又回來。",
+      timeAnalogy: "推多久決定箭頭轉多少。太短轉不夠，太長會轉過頭又往回走。",
       fire: "發射微波脈衝",
       share: "分享成績",
       copied: "已複製！",
@@ -34,58 +39,81 @@
       playAgain: "再玩一次",
       hit: "命中！",
       footer: "RF 工程師量子微波系列的互動實驗 · 用真實 Rabi 物理翻轉一個量子位元",
-      feedbackIdle: "調好頻率與脈衝長度，發射微波。",
-      goal1:
-        "用 π 脈衝把 |0⟩ 翻到 |1⟩。共振帶已標在調頻計上；保真度 ≥ 95%。Ω/2π = 25 MHz → t_π ≈ 20 ns。",
-      goal2:
-        "f_qubit 藏在 4.5–7.5 GHz。靠保真度與頻譜響應找出共振，再把 |0⟩ 翻到 |1⟩（≥ 95%）。",
-      goal3:
-        "打一發 π/2 脈衝，讓狀態停在赤道上的 |+⟩：P(|1⟩) 介於 48%–52%。",
+      feedbackIdle: "先對準頻率（節奏），再決定推多久，然後發射。",
+      goal1: "把金色箭頭從頂端翻到底端。你是在用微波推一個量子位元，從 0 變成 1。",
+      goal2: "這次沒有提示帶。先找到它喜歡的節奏，再把箭頭翻到底端。",
+      goal3: "不要翻到底。把箭頭停在赤道——一半 0、一半 1，這就是疊加態。",
+      success1: "成功長這樣：箭頭穩穩停在底部的光圈，翻轉成功率 ≥ 95%。",
+      success2: "成功長這樣：還是把箭頭翻到底端的光圈（≥ 95%），只是頻率要你自己找。",
+      success3: "成功長這樣：箭頭停在側面光圈，翻到 1 的程度約 50%。",
       rfNote:
-        "π/2 脈衝把 Bloch 向量轉到赤道，|0⟩ 與 |1⟩ 振幅相等——這就是微波硬體寫入疊加態的方式，Hadamard 的 RF 實作。",
-      kicker1: "LEVEL 1 · 初試身手 / π-pulse",
-      kicker2: "LEVEL 2 · 盲測尋頻 / 光譜",
-      kicker3: "LEVEL 3 · 疊加態 / π/2-pulse",
-      win1Title: "第一關完成",
-      win1Body: "共振對了，π 脈衝把量子位元翻到 |1⟩。下一關要在沒有提示帶的情況下找頻率。",
-      win2Title: "找到隱藏共振",
-      win2Body: "這就是微波光譜：掃頻、看響應、鎖住 f_qubit。接著用 π/2 寫入疊加態。",
+        "停在赤道時，量子位元同時是 0 也是 1。真正寫入疊加態，靠的就是這種「只推一半」的微波脈衝。",
+      kicker1: "第 1 關 · 把箭頭翻到底",
+      kicker2: "第 2 關 · 自己找節奏",
+      kicker3: "第 3 關 · 停在中間",
+      win1Title: "箭頭翻到底了",
+      win1Body: "節奏對了，推的時間也對，量子位元從 0 變成 1。下一關要拿掉提示帶。",
+      win2Title: "找到隱藏的節奏",
+      win2Body: "這就是實驗室在做的事：掃頻率、看誰有反應。接著試著只推一半。",
       win3Title: "疊加態就緒",
-      win3Body: "赤道上的 |+⟩ 是量子計算單量子位元閘的起點。把成績分享出去吧。",
+      win3Body: "箭頭停在赤道，0 與 1 各半。量子計算的第一步，常常就是這樣開始。",
       allClear: "三關全破",
-      hintLow: "驅動頻率偏低，往上調，靠近共振。",
-      hintHigh: "驅動頻率偏高，往下調，靠近共振。",
-      hintShort: "已接近共振，但脈衝太短，旋轉角還沒到。",
-      hintLong: "已接近共振，但脈衝太長，轉過頭了。",
-      hintNear: "很接近了，微調頻率或脈衝長度。",
-      hintMinus: "P(|1⟩) 對了，但落到 |−⟩ 半球。把脈衝縮到約 10 ns。",
-      hintEquatorShort: "向量還沒到赤道，把脈衝加長一點（目標 π/2 ≈ 10 ns）。",
-      hintEquatorLong: "轉過赤道了，縮短脈衝，目標約 10 ns。",
+      whyItMatters: "真正的量子電腦，就是用這種微波脈衝在做運算。",
+      introKicker: "玩法只要三步",
+      introTitle: "你在做什麼？",
+      intro1: "量子位元像一顆會轉的箭頭：朝上是 0，朝下是 1。",
+      intro2: "你要用微波「推」它翻過去，像推鞦韆一樣。",
+      intro3: "你只有兩個旋鈕：頻率＝推的節奏要對上它；脈衝長度＝推多久。",
+      introGo: "開始翻轉",
+      guide1: "先找對頻率",
+      guide2: "再調脈衝長度",
+      guide3: "發射",
+      signalLabel: "節奏對了嗎？",
+      signalCold: "很冷，節奏差很遠",
+      signalCool: "有點接近了",
+      signalWarm: "很接近，微調就好",
+      signalHot: "節奏對了！",
+      engDetails: "工程師細節",
       shareText: (s) =>
-        `【調頻翻轉量子位元】關卡 ${s.level}/3 · 最佳保真度 ${s.best.toFixed(1)}% · 發射 ${s.shots} 次\n${SHARE_URL}`,
+        `【調頻翻轉量子位元】關卡 ${s.level}/3 · 最佳成功率 ${s.best.toFixed(1)}% · 發射 ${s.shots} 次\n${SHARE_URL}`,
       formula: (d) =>
         d.hidden
           ? `Ω_eff = sqrt(Ω² + Δ²)　Ω/2π = 25.0 MHz　Δ/2π = ???　t_π = 20 ns`
           : `Ω_eff = sqrt(Ω² + Δ²)　Ω/2π = 25.0 MHz　Δ/2π = ${d.deltaMHz} MHz　Ω_eff/2π = ${d.omegaEff} MHz`,
       waveMeta: (f, t) => `${f.toFixed(3)} GHz · ${t.toFixed(1)} ns`,
-      meterHint: "金色帶 = 粗略共振區",
-      meterBlind: "頻譜點 = 每次發射的 P(|1⟩)",
-      firing: "微波脈衝發射中…",
+      meterHint: "金色帶 = 大概的節奏區",
+      meterBlind: "點 = 每次發射翻到 1 的程度",
+      firing: "微波正在推那顆箭頭…",
+      goalMark: "目標",
+      fbOff: (mhz, dir) =>
+        `頻率差了 ${mhz} MHz，就像推鞦韆節奏不對，箭頭只轉了一點點。請把頻率往${dir}調。`,
+      fbShort: "頻率對了！但推太短，箭頭還沒翻到位，把脈衝加長一點。",
+      fbLong: "頻率對了！但推太久，箭頭轉過頭了，把脈衝縮短一點。",
+      fbNear: "很接近了，微調頻率或脈衝長度再發射一次。",
+      fbMinus: "停在中間了，可是走到另一側。把脈衝縮到大約 10 ns。",
+      fbEqShort: "還沒到赤道。把脈衝加長一點，目標大約推一半（10 ns）。",
+      fbEqLong: "轉過赤道了。縮短脈衝，目標大約 10 ns。",
+      fbHit: (pct) => `翻成功了！成功率 ${pct}%`,
+      dirUp: "上",
+      dirDown: "下",
     },
     en: {
       appTitle: "Flip a Qubit",
-      tagline: "Microwave Rabi control",
+      tagline: "Push an arrow with microwaves",
+      howto: "How to play",
       lvl1Name: "First Flip",
       lvl2Name: "Blind Spectroscopy",
       lvl3Name: "Superposition",
-      blochTitle: "Bloch sphere",
-      blochHint: "Drag to orbit",
+      blochTitle: "The qubit (that arrow)",
+      blochHint: "Drag to orbit · glow = goal",
       waveTitle: "Microwave pulse",
-      meterTitle: "Tune / resonance",
-      p1Label: "P(|1⟩)",
-      fidLabel: "Target Fidelity",
-      freqLabel: "Drive frequency f_drive",
-      timeLabel: "Pulse duration t_pulse",
+      meterTitle: "Tune the rhythm",
+      p1Label: "How close to 1",
+      fidLabel: "Flip success",
+      freqLabel: "Frequency (the rhythm)",
+      timeLabel: "Pulse length (how long you push)",
+      freqAnalogy: "A swing only moves if you push on the beat; a radio only sings on the right station. Off-beat, the arrow twitches and falls back.",
+      timeAnalogy: "How long you push sets how far the arrow turns. Too short: not enough. Too long: it overshoots and comes back.",
       fire: "Fire Pulse",
       share: "Share Result",
       copied: "Copied!",
@@ -93,43 +121,63 @@
       playAgain: "Play again",
       hit: "Hit!",
       footer: "An interactive lab from the RF-engineer quantum microwave series — real Rabi physics, one qubit.",
-      feedbackIdle: "Tune frequency and pulse length, then fire.",
-      goal1:
-        "Apply a π-pulse to flip |0⟩ → |1⟩. A rough resonance band is marked on the meter. Fidelity ≥ 95%. Ω/2π = 25 MHz → t_π ≈ 20 ns.",
-      goal2:
-        "f_qubit is hidden in 4.5–7.5 GHz. Find resonance from fidelity and the spectrum trace, then flip |0⟩ → |1⟩ (≥ 95%).",
-      goal3:
-        "Land a π/2-pulse on the equator at |+⟩: P(|1⟩) between 48% and 52%.",
+      feedbackIdle: "Match the rhythm first, then choose how long to push, then fire.",
+      goal1: "Flip the gold arrow from the top all the way to the bottom. You are pushing a qubit from 0 to 1 with microwaves.",
+      goal2: "No hint band this time. Find the rhythm it likes, then flip the arrow to the bottom.",
+      goal3: "Do not flip all the way. Park the arrow on the equator — half 0, half 1. That is superposition.",
+      success1: "Success looks like: the arrow rests in the bottom glow, flip success ≥ 95%.",
+      success2: "Success looks like: still the bottom glow (≥ 95%), but you must find the frequency yourself.",
+      success3: "Success looks like: the arrow sits in the side glow, about 50% of the way to 1.",
       rfNote:
-        "A π/2 pulse rotates the Bloch vector onto the equator, equal |0⟩ and |1⟩ amplitudes — the microwave hardware version of writing superposition, the RF twin of a Hadamard.",
-      kicker1: "LEVEL 1 · First Flip / π-pulse",
-      kicker2: "LEVEL 2 · Blind Spectroscopy",
-      kicker3: "LEVEL 3 · Superposition / π/2-pulse",
-      win1Title: "Level 1 complete",
-      win1Body: "On resonance, a π-pulse parks the qubit in |1⟩. Next: find the frequency with no hint band.",
-      win2Title: "Hidden resonance found",
-      win2Body: "That is microwave spectroscopy: sweep, read the response, lock f_qubit. Now write superposition with π/2.",
+        "On the equator the qubit is 0 and 1 at once. Real hardware writes superposition with this half-push microwave pulse.",
+      kicker1: "Level 1 · Flip it all the way",
+      kicker2: "Level 2 · Find the rhythm",
+      kicker3: "Level 3 · Stop in the middle",
+      win1Title: "The arrow reached the bottom",
+      win1Body: "Rhythm and push time both lined up — 0 became 1. Next level drops the hint band.",
+      win2Title: "Hidden rhythm found",
+      win2Body: "That is lab spectroscopy: sweep frequency, watch who answers. Next, push only halfway.",
       win3Title: "Superposition ready",
-      win3Body: "|+⟩ on the equator is the starting point of single-qubit gates. Share your score.",
+      win3Body: "The arrow sits on the equator, half 0 and half 1. Many quantum programs start right here.",
       allClear: "All three levels cleared",
-      hintLow: "Drive is below resonance — tune f_drive up.",
-      hintHigh: "Drive is above resonance — tune f_drive down.",
-      hintShort: "Near resonance, but the pulse is too short to finish the rotation.",
-      hintLong: "Near resonance, but the pulse is too long — you over-rotated.",
-      hintNear: "Close. Fine-tune frequency or pulse length.",
-      hintMinus: "P(|1⟩) is right, but you landed in the |−⟩ hemisphere. Shorten toward ~10 ns.",
-      hintEquatorShort: "Not on the equator yet. Lengthen toward π/2 ≈ 10 ns.",
-      hintEquatorLong: "You rotated past the equator. Shorten toward ~10 ns.",
+      whyItMatters: "A real quantum computer computes with microwave pulses just like this.",
+      introKicker: "Three short steps",
+      introTitle: "What are you doing?",
+      intro1: "A qubit is an arrow that can spin. Up is 0, down is 1.",
+      intro2: "You push it over with a microwave burst — like pushing a swing.",
+      intro3: "Two knobs only: frequency = matching its rhythm; pulse length = how long you push.",
+      introGo: "Start flipping",
+      guide1: "Match the frequency",
+      guide2: "Set the pulse length",
+      guide3: "Fire",
+      signalLabel: "On the beat?",
+      signalCold: "Cold — way off the beat",
+      signalCool: "Warmer",
+      signalWarm: "Almost — fine-tune",
+      signalHot: "On the beat!",
+      engDetails: "Engineer details",
       shareText: (s) =>
-        `Flip a Qubit — level ${s.level}/3 · best fidelity ${s.best.toFixed(1)}% · ${s.shots} shots\n${SHARE_URL}`,
+        `Flip a Qubit — level ${s.level}/3 · best success ${s.best.toFixed(1)}% · ${s.shots} shots\n${SHARE_URL}`,
       formula: (d) =>
         d.hidden
           ? `Ω_eff = sqrt(Ω² + Δ²)   Ω/2π = 25.0 MHz   Δ/2π = ???   t_π = 20 ns`
           : `Ω_eff = sqrt(Ω² + Δ²)   Ω/2π = 25.0 MHz   Δ/2π = ${d.deltaMHz} MHz   Ω_eff/2π = ${d.omegaEff} MHz`,
       waveMeta: (f, t) => `${f.toFixed(3)} GHz · ${t.toFixed(1)} ns`,
-      meterHint: "Gold band = rough resonance zone",
-      meterBlind: "Dots = P(|1⟩) from each shot",
-      firing: "Microwave burst in flight…",
+      meterHint: "Gold band = rough rhythm zone",
+      meterBlind: "Dots = how far each shot flipped toward 1",
+      firing: "Microwave is pushing the arrow…",
+      goalMark: "goal",
+      fbOff: (mhz, dir) =>
+        `You are ${mhz} MHz off — like pushing a swing off-beat, so the arrow only twitched. Tune frequency ${dir}.`,
+      fbShort: "Rhythm is right, but the push was too short. Lengthen the pulse.",
+      fbLong: "Rhythm is right, but you pushed too long and the arrow overshot. Shorten the pulse.",
+      fbNear: "Close. Nudge frequency or pulse length and fire again.",
+      fbMinus: "You reached the middle, but the other side. Shorten toward about 10 ns.",
+      fbEqShort: "Not on the equator yet. Lengthen toward a half-push (~10 ns).",
+      fbEqLong: "You rotated past the equator. Shorten toward ~10 ns.",
+      fbHit: (pct) => `Flipped! Success ${pct}%`,
+      dirUp: "up",
+      dirDown: "down",
     },
   };
 
@@ -146,6 +194,19 @@
     meterMeta: document.getElementById("meter-meta"),
     formula: document.getElementById("formula-line"),
     feedback: document.getElementById("feedback"),
+    feedbackTech: document.getElementById("feedback-tech"),
+    goalSuccess: document.getElementById("goal-success"),
+    guide: document.getElementById("guide"),
+    guideSteps: [...document.querySelectorAll(".guide-step")],
+    freqControl: document.getElementById("freq-control"),
+    timeControl: document.getElementById("time-control"),
+    fireControl: document.getElementById("fire-control"),
+    signalFill: document.getElementById("signal-fill"),
+    signalText: document.getElementById("signal-text"),
+    intro: document.getElementById("intro-modal"),
+    introDismiss: document.getElementById("intro-dismiss"),
+    howto: document.getElementById("howto-btn"),
+    winWhy: document.getElementById("win-why"),
     freqSlider: document.getElementById("freq-slider"),
     timeSlider: document.getElementById("time-slider"),
     freqValue: document.getElementById("freq-value"),
@@ -171,7 +232,7 @@
     cleared: { 1: false, 2: false, 3: false },
     fQubit: 5.37,
     fDrive: 6,
-    tPulse: 20,
+    tPulse: 12,
     bloch: { x: 0, y: 0, z: 1 },
     trail: [],
     spectrum: [],
@@ -188,6 +249,8 @@
     lastPtr: null,
     rumble: 0,
     anim: null,
+    lastShotP1: 0,
+    guideStep: 1,
   };
 
   function t(key) {
@@ -261,6 +324,7 @@
     els.copied.textContent = dict.copied;
     if (!els.modal.hidden) {
       els.next.textContent = state.level >= 3 ? t("playAgain") : t("nextLevel");
+      els.winWhy.textContent = t("whyItMatters");
     }
     refreshCopy();
   }
@@ -268,6 +332,7 @@
   function refreshCopy() {
     els.goalKicker.textContent = t(`kicker${state.level}`);
     els.goalCopy.textContent = t(`goal${state.level}`);
+    els.goalSuccess.textContent = t(`success${state.level}`);
     els.rfNote.hidden = state.level !== 3;
     if (state.level === 3) els.rfNote.textContent = t("rfNote");
     const phy = physicsAt(state.fDrive, state.tPulse, state.fQubit);
@@ -286,27 +351,95 @@
       pill.classList.toggle("is-cleared", state.cleared[n]);
       pill.disabled = n > state.unlocked;
     });
+    updateGuide();
+    updateSignal(phy);
   }
 
-  function setFeedback(msg, kind) {
+  function setFeedback(msg, kind, tech) {
     els.feedback.textContent = msg;
+    els.feedbackTech.textContent = tech || "";
     els.feedback.classList.toggle("is-hit", kind === "hit");
     els.feedback.classList.toggle("is-warn", kind === "warn");
   }
 
-  function directionalHint(phy) {
-    const absD = Math.abs(phy.delta / TWO_PI); // GHz
-    if (state.level === 3) {
-      if (absD > 0.04) return phy.delta < 0 ? t("hintLow") : t("hintHigh");
-      if (phy.p1 >= 0.48 && phy.p1 <= 0.52 && phy.x < 0) return t("hintMinus");
-      if (state.tPulse < PI2_NS - 1.5) return t("hintEquatorShort");
-      if (state.tPulse > PI2_NS + 1.5) return t("hintEquatorLong");
-      return t("hintNear");
+  function absDeltaGHz() {
+    return Math.abs(state.fDrive - state.fQubit);
+  }
+
+  function currentGuideStep() {
+    if (state.level !== 1) return 0;
+    const absD = absDeltaGHz();
+    const absT = Math.abs(state.tPulse - PI_NS);
+    if (absD > 0.04) return 1;
+    if (absT > 3) return 2;
+    return 3;
+  }
+
+  function updateGuide() {
+    const step = currentGuideStep();
+    state.guideStep = step;
+    els.guide.hidden = state.level !== 1;
+    els.guideSteps.forEach((el) => {
+      const n = Number(el.dataset.step);
+      el.classList.toggle("is-active", n === step);
+      el.classList.toggle("is-done", step > 0 && n < step);
+    });
+    const focusFreq = state.level === 1 && step === 1;
+    const focusTime = state.level === 1 && step === 2;
+    const focusFire = state.level === 1 && step === 3;
+    els.freqControl.classList.toggle("is-focus", focusFreq);
+    els.timeControl.classList.toggle("is-focus", focusTime);
+    els.fireControl.classList.toggle("is-focus", focusFire);
+    els.freqControl.classList.toggle("is-dim", state.level === 1 && !focusFreq);
+    els.timeControl.classList.toggle("is-dim", state.level === 1 && !focusTime);
+    els.fireControl.classList.toggle("is-dim", state.level === 1 && !focusFire);
+  }
+
+  function signalLabelFor(deltaGHz) {
+    if (deltaGHz > 0.15) return t("signalCold");
+    if (deltaGHz > 0.05) return t("signalCool");
+    if (deltaGHz > 0.02) return t("signalWarm");
+    return t("signalHot");
+  }
+
+  function updateSignal(phy) {
+    let closeness;
+    if (state.level === 2) {
+      const p = state.lastShotP1 || 0;
+      closeness = state.shots ? Math.min(1, p) : 0.06;
+      els.signalText.textContent = !state.shots
+        ? t("signalCold")
+        : p >= 0.8
+          ? t("signalHot")
+          : p >= 0.25
+            ? t("signalWarm")
+            : p >= 0.05
+              ? t("signalCool")
+              : t("signalCold");
+    } else {
+      const deltaGHz = Math.abs(phy.delta / TWO_PI);
+      closeness = Math.exp(-deltaGHz / 0.12);
+      els.signalText.textContent = signalLabelFor(deltaGHz);
     }
-    if (absD > 0.03) return phy.delta < 0 ? t("hintLow") : t("hintHigh");
-    if (state.tPulse < PI_NS - 2) return t("hintShort");
-    if (state.tPulse > PI_NS + 2) return t("hintLong");
-    return t("hintNear");
+    els.signalFill.style.width = `${Math.max(6, closeness * 100)}%`;
+  }
+
+  function directionalHint(phy) {
+    const absD = Math.abs(phy.delta / TWO_PI);
+    const mhz = Math.abs(Number(phy.deltaMHz)).toFixed(0);
+    const dir = phy.delta < 0 ? t("dirUp") : t("dirDown");
+    const tech = `Δ/2π = ${phy.deltaMHz} MHz · t = ${state.tPulse.toFixed(1)} ns · P(|1⟩) = ${(phy.p1 * 100).toFixed(1)}%`;
+    if (state.level === 3) {
+      if (absD > 0.04) return { plain: I18N[state.lang].fbOff(mhz, dir), tech };
+      if (phy.p1 >= 0.48 && phy.p1 <= 0.52 && phy.x < 0) return { plain: t("fbMinus"), tech };
+      if (state.tPulse < PI2_NS - 1.5) return { plain: t("fbEqShort"), tech };
+      if (state.tPulse > PI2_NS + 1.5) return { plain: t("fbEqLong"), tech };
+      return { plain: t("fbNear"), tech };
+    }
+    if (absD > 0.03) return { plain: I18N[state.lang].fbOff(mhz, dir), tech };
+    if (state.tPulse < PI_NS - 2) return { plain: t("fbShort"), tech };
+    if (state.tPulse > PI_NS + 2) return { plain: t("fbLong"), tech };
+    return { plain: t("fbNear"), tech };
   }
 
   function sizeCanvas(canvas, cssH) {
@@ -462,6 +595,40 @@
     ctx.fillText("|0⟩", zUp.x + 6, zUp.y - 4);
     ctx.fillText("|1⟩", zDn.x + 6, zDn.y + 14);
     ctx.fillText("|+⟩", xP.x + 8, xP.y + 4);
+
+    if (state.level === 3) {
+      ctx.save();
+      ctx.shadowColor = "#4fd1e8";
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(xP.x, xP.y, 11 * xP.persp, 0, TWO_PI);
+      ctx.strokeStyle = "#4fd1e8";
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(xP.x, xP.y, 4.5 * xP.persp, 0, TWO_PI);
+      ctx.fillStyle = "#4fd1e8";
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#4fd1e8";
+      ctx.fillText(t("goalMark"), xP.x + 12, xP.y - 10);
+    } else {
+      ctx.save();
+      ctx.shadowColor = "#ffce54";
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(zDn.x, zDn.y, 12 * zDn.persp, 0, TWO_PI);
+      ctx.strokeStyle = "#ffce54";
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(zDn.x, zDn.y, 4.8 * zDn.persp, 0, TWO_PI);
+      ctx.fillStyle = "#ffce54";
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#ffce54";
+      ctx.fillText(t("goalMark"), zDn.x + 12, zDn.y + 4);
+    }
 
     if (state.trail.length > 1) {
       ctx.beginPath();
@@ -660,7 +827,7 @@
       state.fQubit = 5.37;
       if (!opts || !opts.keepControls) {
         setFreq(6);
-        setTime(20);
+        setTime(12);
       }
       state.spectrum = [];
     } else if (n === 2) {
@@ -679,8 +846,9 @@
       }
       setTime(20);
     }
+    state.lastShotP1 = 0;
     els.modal.hidden = true;
-    setFeedback(t("feedbackIdle"));
+    setFeedback(t("feedbackIdle"), null, "");
     updateReadouts({ x: 0, y: 0, z: 1, p1: 0 });
     refreshCopy();
     render();
@@ -690,7 +858,7 @@
     if (state.firing) return;
     state.firing = true;
     els.fire.disabled = true;
-    setFeedback(t("firing"));
+    setFeedback(t("firing"), null, "");
     state.shots += 1;
     state.trail = [];
     const target = physicsAt(state.fDrive, state.tPulse, state.fQubit);
@@ -727,15 +895,19 @@
     const fid = targetFidelity(state.level, state.bloch, phy.p1);
     state.lastFid = fid;
     state.lastP1 = phy.p1;
+    state.lastShotP1 = phy.p1;
     if (fid > state.bestFid) state.bestFid = fid;
     updateReadouts(phy);
+    updateGuide();
+    updateSignal(phy);
     render(1);
 
     if (passed(state.level, state.bloch, phy.p1)) {
-      setFeedback(`${t("hit")}  ${fid.toFixed(1)}%`, "hit");
+      setFeedback(I18N[state.lang].fbHit(fid.toFixed(1)), "hit", `P(|1⟩) = ${(phy.p1 * 100).toFixed(1)}%`);
       onLevelClear(fid);
     } else {
-      setFeedback(directionalHint(phy), "warn");
+      const hint = directionalHint(phy);
+      setFeedback(hint.plain, "warn", hint.tech);
     }
   }
 
@@ -746,6 +918,7 @@
     const last = state.level === 3;
     els.winTitle.textContent = last ? t("allClear") : t(`win${state.level}Title`);
     els.winBody.textContent = t(`win${state.level}Body`) + `  (${fid.toFixed(1)}%)`;
+    els.winWhy.textContent = t("whyItMatters");
     els.next.textContent = last ? t("playAgain") : t("nextLevel");
     els.modal.hidden = false;
   }
@@ -792,6 +965,31 @@
     }
   }
 
+  function showIntro() {
+    els.intro.hidden = false;
+  }
+
+  function hideIntro(persist) {
+    els.intro.hidden = true;
+    if (persist) {
+      try {
+        localStorage.setItem(INTRO_KEY, "1");
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  function maybeShowIntro() {
+    let seen = false;
+    try {
+      seen = localStorage.getItem(INTRO_KEY) === "1";
+    } catch {
+      seen = false;
+    }
+    els.intro.hidden = seen;
+  }
+
   function flashCopied() {
     els.copied.hidden = false;
     els.copied.textContent = t("copied");
@@ -817,6 +1015,11 @@
     });
     document.querySelectorAll("[data-step-time]").forEach((btn) => {
       btn.addEventListener("click", () => setTime(state.tPulse + Number(btn.dataset.stepTime)));
+    });
+    els.howto.addEventListener("click", () => showIntro());
+    els.introDismiss.addEventListener("click", () => hideIntro(true));
+    els.intro.addEventListener("click", (e) => {
+      if (e.target === els.intro) hideIntro(true);
     });
     els.fire.addEventListener("click", animatePulse);
     els.share.addEventListener("click", shareResult);
@@ -867,6 +1070,7 @@
   bind();
   applyI18n();
   setupLevel(1);
+  maybeShowIntro();
   window.addEventListener("load", () => render());
 
   window.__qubitFlip = {
@@ -883,8 +1087,13 @@
       shots: state.shots,
       firing: state.firing,
       modalOpen: !els.modal.hidden,
+      introOpen: !els.intro.hidden,
+      guideStep: state.guideStep,
       feedback: els.feedback.textContent,
+      feedbackTech: els.feedbackTech.textContent,
     }),
+    showIntro,
+    hideIntro: () => hideIntro(true),
     setLang: (lang) => {
       state.lang = lang === "en" ? "en" : "zh";
       applyI18n();

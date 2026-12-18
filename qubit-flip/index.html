@@ -23,12 +23,18 @@
       </svg>
       <div class="brand-text">
         <h1 data-i18n="appTitle">調頻翻轉量子位元</h1>
-        <p class="tagline" data-i18n="tagline">Flip a Qubit · 微波 Rabi 翻轉</p>
+        <p class="tagline" data-i18n="tagline">用微波把一顆箭頭翻轉</p>
       </div>
     </div>
-    <div class="lang-toggle" role="group" aria-label="Language">
-      <button type="button" id="lang-zh" class="lang-btn is-active" data-lang="zh">繁體中文</button>
-      <button type="button" id="lang-en" class="lang-btn" data-lang="en">EN</button>
+    <div class="top-actions">
+      <button type="button" class="howto-btn" id="howto-btn">
+        <span class="howto-q" aria-hidden="true">?</span>
+        <span data-i18n="howto">玩法說明</span>
+      </button>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="lang-zh" class="lang-btn is-active" data-lang="zh">繁體中文</button>
+        <button type="button" id="lang-en" class="lang-btn" data-lang="en">EN</button>
+      </div>
     </div>
   </header>
 
@@ -49,24 +55,40 @@
     </nav>
 
     <section class="goal-card" aria-live="polite">
-      <div class="goal-kicker" id="goal-kicker">LEVEL 1 · π-pulse</div>
+      <div class="goal-kicker" id="goal-kicker">LEVEL 1</div>
       <p class="goal-copy" id="goal-copy"></p>
+      <p class="goal-success" id="goal-success"></p>
     </section>
+
+    <ol class="guide" id="guide" hidden>
+      <li class="guide-step is-active" data-step="1">
+        <span class="guide-n">1</span>
+        <span data-i18n="guide1">先找對頻率</span>
+      </li>
+      <li class="guide-step" data-step="2">
+        <span class="guide-n">2</span>
+        <span data-i18n="guide2">再調脈衝長度</span>
+      </li>
+      <li class="guide-step" data-step="3">
+        <span class="guide-n">3</span>
+        <span data-i18n="guide3">發射</span>
+      </li>
+    </ol>
 
     <section class="stage">
       <div class="panel bloch-panel">
         <div class="panel-head">
-          <h2 data-i18n="blochTitle">Bloch 球</h2>
-          <span class="hint-mini" data-i18n="blochHint">拖曳可旋轉視角</span>
+          <h2 data-i18n="blochTitle">量子位元（那顆箭頭）</h2>
+          <span class="hint-mini" data-i18n="blochHint">拖曳可旋轉視角 · 光圈是目標</span>
         </div>
         <canvas id="bloch" width="640" height="640" aria-label="Bloch sphere"></canvas>
         <div class="state-readout">
           <div>
-            <span class="k" data-i18n="p1Label">P(|1⟩)</span>
+            <span class="k" data-i18n="p1Label">翻到 1 的程度</span>
             <strong id="p1-value">0.0%</strong>
           </div>
           <div>
-            <span class="k" data-i18n="fidLabel">Target Fidelity</span>
+            <span class="k" data-i18n="fidLabel">翻轉成功率</span>
             <strong id="fid-value">0.0%</strong>
           </div>
         </div>
@@ -82,7 +104,7 @@
         </div>
         <div class="panel">
           <div class="panel-head">
-            <h2 data-i18n="meterTitle">調頻 / 共振計</h2>
+            <h2 data-i18n="meterTitle">頻率對準</h2>
             <span class="mono" id="meter-meta">4.0–8.0 GHz</span>
           </div>
           <canvas id="meter" width="720" height="200" aria-label="Frequency tuning resonance meter"></canvas>
@@ -91,36 +113,45 @@
     </section>
 
     <section class="hud">
-      <div class="formula" id="formula-line"></div>
-      <p class="feedback" id="feedback" data-i18n="feedbackIdle">調好頻率與脈衝長度，發射微波。</p>
+      <p class="feedback" id="feedback" data-i18n="feedbackIdle">先對準頻率，再決定推多久，然後發射。</p>
+      <p class="feedback-tech" id="feedback-tech"></p>
     </section>
 
     <section class="controls">
-      <div class="control">
+      <div class="control" id="freq-control">
         <div class="control-label">
-          <label for="freq-slider" data-i18n="freqLabel">驅動頻率 f_drive</label>
+          <label for="freq-slider" data-i18n="freqLabel">頻率（推的節奏）</label>
           <span class="value-chip"><span id="freq-value">6.000</span> GHz</span>
         </div>
+        <p class="analogy" data-i18n="freqAnalogy">盪鞦韆要順著節奏推；收音機也要轉到對的台。節奏不對，箭頭只會晃一下又回來。</p>
         <div class="slider-row">
-          <button type="button" class="step-btn" data-step-freq="-0.01" aria-label="f_drive −0.01 GHz">−</button>
+          <button type="button" class="step-btn" data-step-freq="-0.01" aria-label="frequency −0.01 GHz">−</button>
           <input id="freq-slider" type="range" min="4" max="8" step="0.001" value="6">
-          <button type="button" class="step-btn" data-step-freq="0.01" aria-label="f_drive +0.01 GHz">+</button>
+          <button type="button" class="step-btn" data-step-freq="0.01" aria-label="frequency +0.01 GHz">+</button>
         </div>
         <div class="fine-row">
           <button type="button" class="fine-btn" data-step-freq="-0.001">−1 MHz</button>
           <button type="button" class="fine-btn" data-step-freq="0.001">+1 MHz</button>
         </div>
+        <div class="signal" id="signal-box">
+          <div class="signal-row">
+            <span data-i18n="signalLabel">節奏對了嗎？</span>
+            <strong id="signal-text">—</strong>
+          </div>
+          <div class="signal-bar" aria-hidden="true"><div id="signal-fill"></div></div>
+        </div>
       </div>
 
-      <div class="control">
+      <div class="control" id="time-control">
         <div class="control-label">
-          <label for="time-slider" data-i18n="timeLabel">脈衝長度 t_pulse</label>
-          <span class="value-chip"><span id="time-value">20.0</span> ns</span>
+          <label for="time-slider" data-i18n="timeLabel">脈衝長度（推多久）</label>
+          <span class="value-chip"><span id="time-value">12.0</span> ns</span>
         </div>
+        <p class="analogy" data-i18n="timeAnalogy">推多久決定箭頭轉多少。太短轉不夠，太長會轉過頭又往回走。</p>
         <div class="slider-row">
-          <button type="button" class="step-btn" data-step-time="-1" aria-label="t_pulse −1 ns">−</button>
-          <input id="time-slider" type="range" min="1" max="60" step="0.1" value="20">
-          <button type="button" class="step-btn" data-step-time="1" aria-label="t_pulse +1 ns">+</button>
+          <button type="button" class="step-btn" data-step-time="-1" aria-label="pulse −1 ns">−</button>
+          <input id="time-slider" type="range" min="1" max="60" step="0.1" value="12">
+          <button type="button" class="step-btn" data-step-time="1" aria-label="pulse +1 ns">+</button>
         </div>
         <div class="fine-row">
           <button type="button" class="fine-btn" data-step-time="-0.5">−0.5 ns</button>
@@ -128,7 +159,7 @@
         </div>
       </div>
 
-      <div class="actions">
+      <div class="actions" id="fire-control">
         <button type="button" class="fire-btn" id="fire-btn">
           <span class="fire-glow" aria-hidden="true"></span>
           <span data-i18n="fire">發射微波脈衝</span>
@@ -138,14 +169,48 @@
       </div>
     </section>
 
+    <details class="eng-details" id="eng-details">
+      <summary data-i18n="engDetails">工程師細節</summary>
+      <div class="formula" id="formula-line"></div>
+    </details>
+
     <p class="rf-note" id="rf-note" hidden></p>
   </main>
+
+  <div class="modal intro-modal" id="intro-modal" hidden>
+    <div class="modal-card intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <p class="win-kicker" data-i18n="introKicker">玩法只要三步</p>
+      <h2 id="intro-title" data-i18n="introTitle">你在做什麼？</h2>
+      <ol class="intro-steps">
+        <li>
+          <span class="intro-ico" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="none" stroke="#4fd1e8" stroke-width="1.4"/><line x1="20" y1="7" x2="20" y2="33" stroke="#ffce54" stroke-width="2"/><circle cx="20" cy="9" r="2.2" fill="#ffce54"/></svg>
+          </span>
+          <p data-i18n="intro1">量子位元像一顆會轉的箭頭：朝上是 0，朝下是 1。</p>
+        </li>
+        <li>
+          <span class="intro-ico" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><path d="M6 22c4-8 8-8 12 0s8 8 12 0" fill="none" stroke="#4fd1e8" stroke-width="1.6"/><path d="M26 14l8 6-10 1" fill="none" stroke="#ffce54" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+          <p data-i18n="intro2">你要用微波「推」它翻過去，像推鞦韆一樣。</p>
+        </li>
+        <li>
+          <span class="intro-ico" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><rect x="6" y="16" width="28" height="6" rx="3" fill="none" stroke="#4fd1e8" stroke-width="1.4"/><circle cx="22" cy="19" r="4" fill="#ffce54"/><rect x="6" y="26" width="18" height="4" rx="2" fill="#4fd1e8" opacity="0.5"/></svg>
+          </span>
+          <p data-i18n="intro3">你只有兩個旋鈕：頻率＝推的節奏要對上它；脈衝長度＝推多久。</p>
+        </li>
+      </ol>
+      <button type="button" class="fire-btn compact" id="intro-dismiss" data-i18n="introGo">開始翻轉</button>
+    </div>
+  </div>
 
   <div class="modal" id="win-modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="win-title">
       <p class="win-kicker" data-i18n="hit">命中！</p>
       <h2 id="win-title"></h2>
       <p id="win-body"></p>
+      <p class="why" id="win-why"></p>
       <button type="button" class="fire-btn compact" id="next-btn" data-i18n="nextLevel">下一關</button>
     </div>
   </div>
